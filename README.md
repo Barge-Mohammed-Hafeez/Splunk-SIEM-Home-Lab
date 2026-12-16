@@ -614,3 +614,14 @@ These mappings describe the behavior being monitored; they do not establish that
 
 The investigation focuses on identifying and analyzing failed RDP authentication activity generated in the isolated lab.
 
+### Investigation Workflow
+
+1. Generate controlled authentication failures.
+2. Identify Windows Security Event ID 4625.
+3. Locate the corresponding events in Splunk.
+4. Identify the source network address.
+5. Identify the targeted user account.
+6. Examine logon type and failure reason.
+7. Correlate failed and successful authentication events.
+8. Determine whether the activity meets the detection threshold.
+
