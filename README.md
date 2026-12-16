@@ -357,4 +357,249 @@ Verify that the same events are available in Splunk.
 All testing is restricted to the authorized isolated home lab.
 
 
+# 7. SPL Detection Queries
+
+This section contains the primary SPL queries used for security monitoring and investigation.
+
+**Note:** The examples assume the `main` index and typical Windows Security field extraction. Field names and sourcetypes may differ depending on the Universal Forwarder configuration. Verify them against actual events before using the searches.
+
+### Query 1: Monitor Windows Security Events
+
+```spl
+index=main sourcetype="WinEventLog:Security"
+| head 50
+```
+
+**Purpose:** Display recent Windows Security events.
+
+### Query 2: Count Windows Events by Event ID
+
+```spl
+index=main EventCode=*
+| stats count by EventCode
+| sort - count
+```
+
+**Purpose:** Identify the most frequently generated Windows event types.
+
+### Query 3: Detect Failed Login Attempts
+
+```spl
+index=main EventCode=4625
+| table _time host Account_Name
+        Source_Network_Address Logon_Type
+| sort - _time
+```
+
+**Purpose:** Investigate failed authentication attempts.
+
+### Query 4: Monitor Successful Logins
+
+```spl
+index=main EventCode=4624
+| table _time host Account_Name
+        Source_Network_Address Logon_Type
+| sort - _time
+```
+
+**Purpose:** Identify successful authentication activity.
+
+### Query 5: Identify Top Failed Login Source IPs
+
+```spl
+index=main EventCode=4625
+| stats count as Failed_Attempts
+    by Source_Network_Address
+| sort - Failed_Attempts
+```
+
+**Purpose:** Identify source addresses associated with repeated authentication failures.
+
+### Query 6: Detect Repeated Failed RDP Logins
+
+```spl
+index=main EventCode=4625 Logon_Type=10
+| eval src=coalesce(Source_Network_Address, IpAddress)
+| eval user=coalesce(Account_Name, TargetUserName)
+| bin _time span=10m
+| stats count as Failed_Attempts
+    by _time src user
+| where Failed_Attempts >= 5
+| sort - Failed_Attempts
+```
+
+**Purpose:** Identify five or more failed RemoteInteractive authentication attempts from the same source against the same account within a ten-minute time window.
+
+### Query 7: Visualize Failed Login Activity
+
+```spl
+index=main EventCode=4625
+| timechart span=5m count
+```
+
+**Purpose:** Identify spikes in failed authentication activity.
+
+### Query 8: Monitor Sysmon Process Creation
+
+```spl
+index=main EventCode=1
+| table _time host Image ParentImage User CommandLine
+| sort - _time
+```
+
+**Purpose:** Investigate process execution and parent-child relationships.
+
+### Query 9: Monitor Sysmon Network Connections
+
+```spl
+index=main EventCode=3
+| stats count by DestinationIp DestinationPort
+| sort - count
+```
+
+**Purpose:** Monitor network connection telemetry.
+
+### Query 10: Monitor DNS Queries
+
+```spl
+index=main EventCode=22
+| stats count by QueryName
+| sort - count
+```
+
+**Purpose:** Review DNS query activity.
+
+
+
+# 8. Detection Use Cases
+
+### Detection 01: Repeated Failed RDP Authentication
+
+| Attribute       | Details                              |
+| --------------- | ------------------------------------ |
+| Detection Name  | Repeated Failed RDP Login            |
+| Data Source     | Windows Security Logs                |
+| Event ID        | 4625                                 |
+| Logon Type      | 10                                   |
+| Detection Logic | Five or more failures in ten minutes |
+| Severity        | Medium – configurable                |
+| Objective       | Identify potential password guessing |
+
+**Investigation steps:**
+
+1. Identify the source IP address.
+2. Identify the targeted account.
+3. Review the authentication timestamps.
+4. Examine the failure reason.
+5. Correlate with successful logins.
+6. Determine whether the activity is authorized or suspicious.
+
+### Detection 02: Successful Login Monitoring
+
+| Attribute      | Details                              |
+| -------------- | ------------------------------------ |
+| Detection Name | Successful Authentication Monitoring |
+| Data Source    | Windows Security Logs                |
+| Event ID       | 4624                                 |
+| Objective      | Monitor successful account access    |
+
+### Detection 03: Suspicious Process Monitoring
+
+| Attribute      | Details                                  |
+| -------------- | ---------------------------------------- |
+| Detection Name | Process Execution Monitoring             |
+| Data Source    | Sysmon                                   |
+| Event ID       | 1                                        |
+| Objective      | Investigate unexpected process execution |
+
+### Detection 04: Network Connection Monitoring
+
+| Attribute      | Details                          |
+| -------------- | -------------------------------- |
+| Detection Name | Endpoint Network Monitoring      |
+| Data Source    | Sysmon                           |
+| Event ID       | 3                                |
+| Objective      | Review endpoint network activity |
+
+
+
+# 9. SOC Security Monitoring Dashboard
+
+A centralized dashboard was designed to provide visibility into Windows authentication events and endpoint activity.
+
+### Dashboard Name
+
+**RDP Security Monitoring Dashboard**
+
+### Dashboard Panels
+
+| Panel                        | Visualization | Purpose                              |
+| ---------------------------- | ------------- | ------------------------------------ |
+| Total Failed Logins          | Single Value  | Monitor failed authentication volume |
+| Successful Logins            | Single Value  | Monitor successful authentication    |
+| Failed Logins Over Time      | Line Chart    | Identify authentication spikes       |
+| Top Source IPs               | Bar Chart     | Identify frequent failure sources    |
+| Login Success vs Failure     | Pie Chart     | Compare authentication outcomes      |
+| Recent Authentication Events | Table         | Investigate recent login activity    |
+
+### Additional Monitoring
+
+The dashboard can be expanded with:
+
+- Sysmon process execution monitoring.
+- Endpoint network connections.
+- DNS query activity.
+- Privileged logon monitoring.
+- Suspicious authentication patterns.
+
+
+# 10. Alert Configuration
+
+A scheduled detection alert can be configured to identify repeated failed RDP login attempts.
+
+### Alert Name
+
+`Repeated Failed RDP Login Detection`
+
+### Detection Query
+
+```spl
+index=main EventCode=4625 Logon_Type=10
+| eval src=coalesce(Source_Network_Address, IpAddress)
+| eval user=coalesce(Account_Name, TargetUserName)
+| bin _time span=10m
+| stats count as Failed_Attempts
+    by _time src user
+| where Failed_Attempts >= 5
+```
+
+### Alert Configuration
+
+| Setting           | Value                                     |
+| ----------------- | ----------------------------------------- |
+| Alert Type        | Scheduled                                 |
+| Schedule          | Every 5 minutes                           |
+| Time Window       | 10 minutes                                |
+| Trigger Condition | Number of results greater than 0          |
+| Threshold         | 5 failed attempts                         |
+| Severity          | Medium                                    |
+| Action            | Configured notification or logging action |
+
+**Validation procedure:**
+
+1. Generate controlled failed RDP login attempts.
+2. Verify Event ID 4625 in Windows Event Viewer.
+3. Verify the events in Splunk.
+4. Run the detection search.
+5. Confirm whether the threshold is met.
+6. Verify the scheduled alert triggers.
+
+
+The detection scenarios are associated with the following MITRE ATT&CK techniques.
+
+| Technique ID | Technique                                | Relevance                               |
+| ------------ | ---------------------------------------- | --------------------------------------- |
+| T1110.001    | Password Guessing                        | Repeated failed authentication attempts |
+| T1021.001    | Remote Services: Remote Desktop Protocol | RDP access monitoring                   |
+
 
