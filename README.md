@@ -147,4 +147,214 @@ The following architecture represents the lab environment and security event col
 | SPL                        | Security log analysis and detection        |
 
 
+## 5. Environment and Network Configuration
+
+### Virtual Machine Configuration
+
+| Component              | Configuration       |
+| ---------------------- | ------------------- |
+| SIEM Machine           | Kali Linux          |
+| Monitored Endpoint     | Windows 10          |
+| Hypervisor             | Oracle VirtualBox   |
+| Network Adapter        | Host-Only           |
+| Network Subnet         | 192.168.56.0/24     |
+| Windows 10 IP          | 192.168.56.104      |
+| Kali IP                | 192.168.56.102      |
+| Splunk Web Port        | 8000                |
+| Splunk Receiving Port  | 9997                |
+| Windows Security Index | main                |
+| Sysmon Index           | main                |
+
+
+### Network Connectivity Verification
+
+Windows-to-Splunk connectivity was checked using PowerShell:
+
+```powershell
+Test-NetConnection 192.168.56.101 -Port 9997
+```
+
+Expected result:
+
+```text
+TcpTestSucceeded : True
+```
+
+Splunk receiving port verification on Kali:
+
+```bash
+sudo ss -tulpn | grep 9997
+```
+
+### Splunk Web Access
+
+```text
+http://192.168.56.101:8000
+```
+
+## 6. Implementation Steps
+
+### Step 1: Configure the VirtualBox Environment
+
+- Create Kali Linux and Windows 10 virtual machines.
+- Configure both virtual machines with Host-Only networking.
+- Verify network connectivity between the machines.
+- Confirm the IP addresses of both systems.
+
+### Step 2: Install and Configure Splunk Enterprise
+
+Install Splunk Enterprise on the Kali Linux machine.
+
+Verify Splunk status:
+
+```bash
+sudo /opt/splunk/bin/splunk status
+```
+
+Start Splunk if required:
+
+```bash
+sudo /opt/splunk/bin/splunk start
+```
+
+Access Splunk Web through port 8000.
+
+### Step 3: Configure Splunk Receiving
+
+Enable receiving on TCP port 9997.
+
+Navigate to:
+
+Settings → Forwarding and Receiving → Configure Receiving.
+
+Configure the receiving port:
+
+```text
+9997
+```
+
+Verify that the receiving port is listening.
+
+### Step 4: Install Splunk Universal Forwarder
+
+Install Splunk Universal Forwarder on Windows 10.
+
+Verify the service:
+
+```powershell
+Get-Service SplunkForwarder
+```
+
+Configure the Splunk receiving destination:
+
+```powershell
+cd "C:\Program Files\SplunkUniversalForwarder\bin"
+
+.\splunk.exe add forward-server 192.168.56.101:9997
+```
+
+Verify the destination:
+
+```powershell
+.\splunk.exe list forward-server
+```
+
+### Step 5: Enable Windows Security Event Collection
+
+Configure Windows audit policies to monitor successful and failed authentication events.
+
+Example:
+
+```powershell
+auditpol /set /subcategory:"Logon" /success:enable /failure:enable
+```
+
+Configure the Universal Forwarder input file:
+
+**inputs.conf**
+
+```ini
+[WinEventLog://Security]
+disabled = 0
+index = main
+renderXml = true
+
+[WinEventLog://System]
+disabled = 0
+index = main
+
+[WinEventLog://Application]
+disabled = 0
+index = main
+```
+
+### Step 6: Install and Configure Sysmon
+
+Download Sysmon from Microsoft Sysinternals.
+
+Official resource:
+
+[https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon)
+
+Install Sysmon:
+
+```powershell
+.\Sysmon64.exe -accepteula -i
+```
+
+Configure Sysmon event collection in Universal Forwarder inputs:
+
+```ini
+[WinEventLog://Microsoft-Windows-Sysmon/Operational]
+disabled = 0
+index = main
+renderXml = true
+```
+
+Restart the Universal Forwarder service:
+
+```powershell
+Restart-Service SplunkForwarder
+```
+
+### Step 7: Verify Log Collection
+
+Search for incoming events:
+
+```spl
+index=*
+| stats count by index, sourcetype, host
+```
+
+Verify Windows Security events:
+
+```spl
+index=main
+| stats count by EventCode
+```
+
+Verify Sysmon events:
+
+```spl
+index=main
+| stats count by sourcetype
+```
+
+### Step 8: Generate Controlled Test Events
+
+Use a dedicated lab test account to generate a small number of failed RDP authentication events.
+
+Investigate the events using Windows Event Viewer.
+
+Filter Security logs using Event ID:
+
+```text
+4625
+```
+
+Verify that the same events are available in Splunk.
+
+All testing is restricted to the authorized isolated home lab.
+
+
 
