@@ -625,3 +625,14 @@ The investigation focuses on identifying and analyzing failed RDP authentication
 7. Correlate failed and successful authentication events.
 8. Determine whether the activity meets the detection threshold.
 
+### Investigation Evidence
+
+| Evidence              | Description                          |
+| --------------------- | ------------------------------------ |
+| Windows Event ID 4625 | Failed authentication                |
+| Source IP             | Origin of the authentication attempt |
+| Target Account        | Account being accessed               |
+| Logon Type 10         | RemoteInteractive authentication     |
+| Event Timestamp       | Time of the activity                 |
+| Splunk Search Results | Centralized investigation evidence   |
+
