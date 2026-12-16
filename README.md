@@ -645,3 +645,11 @@ Document the actual results after completing the test:
 - Target account: 192.168.56.104  Windows 10
 - Detection threshold: 5 min
 - Detection outcome: TRUE POSITIVE
+# 13. Skills Demonstrated
+
+### SIEM Administration
+
+- Splunk Enterprise installation and configuration.
+- Receiving port configuration.
+- Universal Forwarder management.
+- Centralized log collection.
