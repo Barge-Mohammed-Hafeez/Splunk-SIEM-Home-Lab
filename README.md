@@ -636,3 +636,12 @@ The investigation focuses on identifying and analyzing failed RDP authentication
 | Event Timestamp       | Time of the activity                 |
 | Splunk Search Results | Centralized investigation evidence   |
 
+### Investigation Result
+
+Document the actual results after completing the test:
+
+- Number of failed authentication events: 10
+- Source IP address: 192.168.56.102
+- Target account: 192.168.56.104  Windows 10
+- Detection threshold: 5 min
+- Detection outcome: TRUE POSITIVE
