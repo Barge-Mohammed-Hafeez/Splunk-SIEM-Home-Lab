@@ -602,4 +602,11 @@ The detection scenarios are associated with the following MITRE ATT&CK technique
 | T1110.001    | Password Guessing                        | Repeated failed authentication attempts |
 | T1021.001    | Remote Services: Remote Desktop Protocol | RDP access monitoring                   |
 
+### MITRE ATT&CK References
+
+- Password Guessing: [https://attack.mitre.org/techniques/T1110/001/](https://attack.mitre.org/techniques/T1110/001/)
+- Remote Desktop Protocol: [https://attack.mitre.org/techniques/T1021/001/](https://attack.mitre.org/techniques/T1021/001/)
+
+These mappings describe the behavior being monitored; they do not establish that a real attack occurred.
+
 
