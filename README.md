@@ -33,5 +33,29 @@ Primary Focus: SIEM Operations and Detection Engineering
 Environment: Isolated VirtualBox Network
 
 
+# 2. Project Objectives
+
+1.The main objectives of this project are:
+
+2.Deploy Splunk Enterprise as a centralized SIEM platform.
+
+3.Configure Splunk Universal Forwarder to transmit Windows logs.
+
+4.Enable Windows Security auditing for authentication monitoring.
+
+5.Install Sysmon to capture endpoint process and network telemetry.
+
+6.Collect and analyze Windows Security and Sysmon events.
+
+7.Develop SPL queries to investigate suspicious activities.
+
+8.Detect repeated failed RDP authentication attempts.
+
+9.Build a security monitoring dashboard.
+
+10.Configure alerts for suspicious authentication activity.
+
+11.Document findings using SOC investigation practices.
+
 
 
