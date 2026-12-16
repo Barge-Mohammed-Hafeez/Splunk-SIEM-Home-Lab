@@ -610,3 +610,7 @@ The detection scenarios are associated with the following MITRE ATT&CK technique
 These mappings describe the behavior being monitored; they do not establish that a real attack occurred.
 
 
+# 12. Investigation Findings
+
+The investigation focuses on identifying and analyzing failed RDP authentication activity generated in the isolated lab.
+
