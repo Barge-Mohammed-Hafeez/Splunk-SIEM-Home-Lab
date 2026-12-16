@@ -58,4 +58,93 @@ Environment: Isolated VirtualBox Network
 11.Document findings using SOC investigation practices.
 
 
+# 3. Lab Architecture
+
+The following architecture represents the lab environment and security event collection pipeline.
+
+```text
+                 VIRTUALBOX
+              HOST-ONLY NETWORK
+                192.168.56.0/24
+                       |
+          +------------+------------+
+          |                         |
+          v                         v
+  +----------------+       +----------------------+
+  |  KALI LINUX    |       |  WINDOWS 10
+  |                |       |                      |
+  | Splunk         |       | Sysmon               |
+  | Enterprise     |       | Windows Security     |
+  |                |       | Event Logs           |
+  | SIEM Server    |       |                      |
+  |                |       | Splunk Universal     |
+  | SPL Search     |       | Forwarder            |
+  +----------------+       +----------------------+
+          ^                         |
+          |                         |
+          |     TCP PORT 9997       |
+          +-------------------------+
+                       |
+                       v
+              +----------------+
+              | SPLUNK INDEXER |
+              |                |
+              | Log Collection |
+              | Event Analysis |
+              +----------------+
+                       |
+                       v
+              +----------------+
+              | SPL DETECTIONS |
+              |                |
+              | Failed Logins  |
+              | Successful     |
+              | Logins         |
+              | Sysmon Events  |
+              +----------------+
+                       |
+                       v
+              +----------------+
+              | SOC DASHBOARD  |
+              |                |
+              | Visualizations |
+              | Alerts         |
+              | Investigation  |
+              +----------------+
+```
+
+
+## Log Collection Workflow
+
+* Windows 10 generates authentication and system events.
+
+* Sysmon captures endpoint process and network telemetry.
+
+* Splunk Universal Forwarder collects configured Windows event channels.
+
+* Events are forwarded to Splunk Enterprise over TCP port 9997.
+
+* Splunk indexes the incoming events.
+
+* SPL queries identify suspicious authentication and endpoint activity.
+
+* Dashboard visualizations display security monitoring results.
+
+
+## 4. Technologies and Tools
+
+| Technology                 | Purpose                                    |
+| -------------------------- | ------------------------------------------ |
+| Oracle VirtualBox          | Virtualization platform                    |
+| Kali Linux                 | SIEM host                                  |
+| Windows 10                 | Monitored endpoint                         |
+| kali Linux                 | security testing environment
+| Splunk Enterprise          | SIEM platform                              |
+| Splunk Universal Forwarder | Log collection and forwarding              |
+| Microsoft Sysmon           | Endpoint telemetry                         |
+| Windows Event Viewer       | Security event investigation               |
+| PowerShell                 | Windows administration                     |
+| SPL                        | Security log analysis and detection        |
+
+
 
