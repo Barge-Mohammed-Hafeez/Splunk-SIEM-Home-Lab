@@ -645,6 +645,7 @@ Document the actual results after completing the test:
 - Target account: 192.168.56.104  Windows 10
 - Detection threshold: 5 min
 - Detection outcome: TRUE POSITIVE
+  
 # 13. Skills Demonstrated
 
 ### SIEM Administration
@@ -653,6 +654,8 @@ Document the actual results after completing the test:
 - Receiving port configuration.
 - Universal Forwarder management.
 - Centralized log collection.
+
+
 ### Windows Security Monitoring
 
 - Windows Security auditing.
@@ -717,3 +720,14 @@ All security testing and authentication simulations are performed only against s
 This repository is intended to demonstrate SIEM administration, security monitoring, SPL development, detection engineering, and SOC investigation skills.
 
 No unauthorized systems or networks are targeted.
+
+
+# References and Learning Resources
+
+- Splunk Documentation: [https://docs.splunk.com/](https://docs.splunk.com/)
+- Splunk Search Reference: [https://docs.splunk.com/Documentation/Splunk/latest/SearchReference/WhatsInThisManual](https://docs.splunk.com/Documentation/Splunk/latest/SearchReference/WhatsInThisManual)
+- Microsoft Sysmon: [https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon)
+- MITRE ATT&CK: [https://attack.mitre.org/](https://attack.mitre.org/)
+- Windows Security Auditing: [https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/basic-audit-logon-events](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/basic-audit-logon-events)
+
+---
