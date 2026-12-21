@@ -71,7 +71,7 @@ The following architecture represents the lab environment and security event col
           |                         |
           v                         v
   +----------------+       +----------------------+
-  |  KALI LINUX    |       |  WINDOWS 10
+  |  KALI LINUX    |       |  WINDOWS 11
   |                |       |                      |
   | Splunk         |       | Sysmon               |
   | Enterprise     |       | Windows Security     |
@@ -116,7 +116,7 @@ The following architecture represents the lab environment and security event col
 
 ## Log Collection Workflow
 
-* Windows 10 generates authentication and system events.
+* Windows 11 generates authentication and system events.
 
 * Sysmon captures endpoint process and network telemetry.
 
@@ -135,9 +135,9 @@ The following architecture represents the lab environment and security event col
 
 | Technology                 | Purpose                                    |
 | -------------------------- | ------------------------------------------ |
-| Oracle VirtualBox          | Virtualization platform                    |
+| VMware                     | Virtualization platform                    |
 | Kali Linux                 | SIEM host                                  |
-| Windows 10                 | Monitored endpoint                         |
+| Windows 11                 | Monitored endpoint                         |
 | kali Linux                 | security testing environment
 | Splunk Enterprise          | SIEM platform                              |
 | Splunk Universal Forwarder | Log collection and forwarding              |
@@ -154,12 +154,12 @@ The following architecture represents the lab environment and security event col
 | Component              | Configuration       |
 | ---------------------- | ------------------- |
 | SIEM Machine           | Kali Linux          |
-| Monitored Endpoint     | Windows 10          |
-| Hypervisor             | Oracle VirtualBox   |
+| Monitored Endpoint     | Windows 11          |
+| Hypervisor             | VMware   |
 | Network Adapter        | Host-Only           |
 | Network Subnet         | 192.168.56.0/24     |
-| Windows 10 IP          | 192.168.56.104      |
-| Kali IP                | 192.168.56.102      |
+| Windows 11 IP          | 192.168.56.128      |
+| Kali IP                | 192.168.56.129      |
 | Splunk Web Port        | 8000                |
 | Splunk Receiving Port  | 9997                |
 | Windows Security Index | main                |
@@ -171,7 +171,7 @@ The following architecture represents the lab environment and security event col
 Windows-to-Splunk connectivity was checked using PowerShell:
 
 ```powershell
-Test-NetConnection 192.168.56.101 -Port 9997
+Test-NetConnection 192.168.56.128 -Port 9997
 ```
 
 Expected result:
@@ -189,14 +189,14 @@ sudo ss -tulpn | grep 9997
 ### Splunk Web Access
 
 ```text
-http://192.168.56.101:8000
+http://192.168.56.128:8000
 ```
 
 ## 6. Implementation Steps
 
 ### Step 1: Configure the VirtualBox Environment
 
-- Create Kali Linux and Windows 10 virtual machines.
+- Create Kali Linux and Windows 11 virtual machines.
 - Configure both virtual machines with Host-Only networking.
 - Verify network connectivity between the machines.
 - Confirm the IP addresses of both systems.
@@ -237,7 +237,7 @@ Verify that the receiving port is listening.
 
 ### Step 4: Install Splunk Universal Forwarder
 
-Install Splunk Universal Forwarder on Windows 10.
+Install Splunk Universal Forwarder on Windows 11.
 
 Verify the service:
 
@@ -250,7 +250,7 @@ Configure the Splunk receiving destination:
 ```powershell
 cd "C:\Program Files\SplunkUniversalForwarder\bin"
 
-.\splunk.exe add forward-server 192.168.56.101:9997
+.\splunk.exe add forward-server 192.168.56.128:9997
 ```
 
 Verify the destination:
@@ -641,8 +641,8 @@ The investigation focuses on identifying and analyzing failed RDP authentication
 Document the actual results after completing the test:
 
 - Number of failed authentication events: 10
-- Source IP address: 192.168.56.102
-- Target account: 192.168.56.104  Windows 10
+- Source IP address: 192.168.56.128
+- Target account: 192.168.56.129  Windows 10
 - Detection threshold: 5 min
 - Detection outcome: TRUE POSITIVE
   
